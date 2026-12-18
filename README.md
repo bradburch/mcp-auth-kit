@@ -6,6 +6,15 @@ A production-minded MCP server kit: OAuth 2.1/PKCE, rate limiting, scope-gated t
 
 **New here?** Start with the [How-to-use guide](https://github.com/bradburch/mcp-auth-kit/blob/main/docs/how-to-use.md) for a step-by-step walkthrough (including an end-to-end OAuth flow you can run with `curl`). This README is the full config/API reference.
 
+## Why this exists
+
+If you deploy only to Cloudflare Workers and Workers KV suits your storage, use Cloudflare's [`@cloudflare/workers-oauth-provider`](https://www.npmjs.com/package/@cloudflare/workers-oauth-provider) instead. Cloudflare maintains it and it covers the OAuth side of an MCP server well. This kit is for the cases it does not cover:
+
+- **The v2 MCP SDK has no authorization server.** `@modelcontextprotocol/server` checks bearer tokens and serves the metadata routes, but it does not ship the authorize, token, registration and revocation endpoints that the v1 SDK's `mcpAuthRouter` provided.
+- **It runs wherever Hono runs.** Node, Workers, AWS Lambda and Vercel, through Hono's adapters (see [docs/deploy.md](https://github.com/bradburch/mcp-auth-kit/blob/main/docs/deploy.md)).
+- **Storage is yours.** Any backend that implements the three-method `KvLike` interface, rather than a required KV binding.
+- **It covers the MCP side too.** Scope-gated tools and two-phase confirmation for tools that change data, which an OAuth library alone does not give you.
+
 ## Install
 
 ```bash
